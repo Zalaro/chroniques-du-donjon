@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {calculateStats} from '../src/core/stats.js';
+import {equip,unequip,sell,repair,wearAfterCombat} from '../src/core/inventory.js';
+import {acceptQuest,progressQuest,claimQuest} from '../src/core/quests.js';
+import {resolveOnce,checkD20} from '../src/core/encounters.js';
+import {createCombat,playerAction,enemyAction} from '../src/core/combat.js';
+import {validateCatalogue} from '../src/core/catalogue.js';
+import {encodeSave,decodeSave} from '../src/core/save.js';
+test('équipements : statistiques et retrait',()=>{const h={level:1,base:{hp:70,attack:10,armor:0,mana:5},equipment:{},blessings:[]};const it={id:'a',slot:'weapon',bonus:5,durability:60};const state={inventory:[it],equipment:h.equipment,gold:20};assert.equal(equip(state,'a').ok,true);assert.equal(calculateStats(h).attack,15);unequip(state,'weapon');assert.equal(calculateStats(h).attack,10);});
+test('vente et réparation',()=>{const it={id:'a',slot:'armor',bonus:10,durability:50};const s={inventory:[it],equipment:{armor:it},gold:30};assert.equal(repair(s,'a'),true);assert.equal(it.durability,100);wearAfterCombat(s,20);assert.equal(it.durability,80);assert.equal(sell(s,'a'),true);assert.equal(s.equipment.armor,null);});
+test('une seule quête active, puis nouvelle quête après récompense',()=>{const s={gold:0,keys:0};assert.equal(acceptQuest(s,{id:'q1',goal:3,reward:{gold:20}}).ok,true);assert.equal(acceptQuest(s,{id:'q2',goal:2}).ok,false);progressQuest(s,'q1',3);assert.equal(claimQuest(s,'q1'),true);assert.equal(claimQuest(s,'q1'),false);assert.equal(s.gold,20);assert.equal(acceptQuest(s,{id:'q2',goal:2}).ok,true);});
+test('coffre résolu une seule fois',()=>{let coins=0,room={};assert.equal(resolveOnce(room,'open',()=>{coins+=10;return {ok:true}}).ok,true);assert.equal(resolveOnce(room,'open',()=>{coins+=10;return {ok:true}}).ok,false);assert.equal(coins,10);});
+test('D20 critique et échec critique',()=>{assert.equal(checkD20(0,25,()=>.9999).success,true);assert.equal(checkD20(30,2,()=>0).success,false);});
+test('combat tour par tour, mana, défense et victoire',()=>{let c=createCombat({hp:50,maxHp:50,attack:8,mana:3,potions:1},{hp:20,attack:10});assert.equal(playerAction(c,{type:'defend'}).ok,true);enemyAction(c);assert.equal(c.hero.hp,45);assert.equal(playerAction(c,{type:'skill',cost:5,damage:20}).ok,false);assert.equal(playerAction(c,{type:'skill',cost:3,damage:20}).ok,true);assert.equal(c.winner,'hero');});
+test('catalogue valide et doublon',()=>{let c={monsters:[{name:'Rat',hp:10,atk:2}],items:[{name:'Dague',slot:'weapon',bonus:2}],blessings:[{id:'a'}]};assert.equal(validateCatalogue(c),null);assert.match(validateCatalogue({...c,blessings:[{id:'a'},{id:'a'}]}),/dupliqués/);});
+test('sauvegarde versionnée',()=>{const state={floor:2,gold:12};assert.deepEqual(decodeSave(encodeSave(state)),state);assert.throws(()=>decodeSave('{"schemaVersion":99,"state":{}}'));});
