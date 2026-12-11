@@ -7,6 +7,8 @@ const classes={
  Voleur:{icon:'🥷',hp:64,attack:13,mana:5,skill:'Lame de l’ombre',skillIcon:'🗡️',cost:2,damage:30,fx:'shadow',status:null,desc:'30 dégâts · 2 mana',image:'voleur'}
 };
 let combat,busy=false,generation=0,consumablesOpen=false,finishedShown=false;
+// V033_EXPEDITION_BRIDGE : state passed by the exploration controller.
+let expeditionCombat=false;
 // TURN_PACING_V0321: presentation delays only; combat rules stay unchanged.
 const pace={announce:800,playerImpact:1100,transition:450,enemyWindup:950,enemyImpact:850,return:850};
 function showTurn(kind,text){const banner=$('turnBanner');banner.className='turnBanner '+kind;$('turnIcon').textContent=kind==='enemy'?'👹':kind==='transition'?'⌛':'⚔️';$('turnText').textContent=text;}
@@ -14,7 +16,7 @@ async function pauseTurn(ms,token){await delay(ms);return token===generation;}
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function config(){return classes[$('classSelect').value]||classes.Guerrier;}
 function resetVisuals(){for(const id of ['hero','foe'])$(id).classList.remove('cast','strike','hit','fallen','winner');$('skillFx').className='skillFx';$('heroFloats').replaceChildren();$('foeFloats').replaceChildren();}
-function newCombat(){generation++;showTurn('player','Tour du '+$('classSelect').value);busy=false;finishedShown=false;consumablesOpen=false;$('consumablesMenu').hidden=true;$('diceModal').hidden=true;$('resultModal').hidden=true;resetVisuals();const c=config();
+function newCombat(){if(expeditionCombat)return;expeditionCombat=false;generation++;showTurn('player','Tour du '+$('classSelect').value);busy=false;finishedShown=false;consumablesOpen=false;$('consumablesMenu').hidden=true;$('diceModal').hidden=true;$('resultModal').hidden=true;resetVisuals();const c=config();
  combat=createCombat({name:$('classSelect').value,hp:c.hp,maxHp:c.hp,attack:c.attack,mana:c.mana,maxMana:c.mana,potions:2,manaPotions:1},{name:'Gobelin',hp:48,maxHp:48,attack:9});
  $('heroImage').src=`public/assets/${c.image}.png`;$('heroImage').alt=`${combat.hero.name} médiéval`;$('heroName').textContent=`${c.icon} ${combat.hero.name}`;
  $('attackDesc').textContent=`${c.attack} dégâts · gratuit`;$('skillTitle').textContent=`${c.skillIcon} ${c.skill}`;$('skillDesc').textContent=c.desc;
@@ -38,7 +40,7 @@ async function finishIfNeeded(current){if(current!==generation||!combat.finished
  await delay(850);if(current!==generation)return;
  $('resultIcon').textContent=winner==='hero'?'🏆':winner==='enemy'?'💀':'🏃';$('resultTitle').textContent=winner==='hero'?'Victoire !':winner==='enemy'?'Défaite…':'Fuite réussie';
  $('resultDetail').textContent=winner==='hero'?`${combat.hero.name} a vaincu le gobelin en ${combat.round} tour(s).`:winner==='enemy'?'Ton héros est tombé. Une nouvelle tentative ?':'Tu as quitté le combat.';
- $('resultModal').hidden=false;
+ $('resultModal').hidden=false; if(expeditionCombat){$('resultRestart').textContent='🗺️ Retour à la carte';}
 }
 async function enemyTurn(current){
  if(current!==generation||combat.finished)return;
@@ -71,8 +73,9 @@ async function perform(action){
  if(!combat.finished)await enemyTurn(current);
  if(current!==generation)return;busy=false;render();await finishIfNeeded(current);
 }
-async function rollFlee(current){busy=true;const modal=$('diceModal'),num=$('diceNumber'),btn=$('diceContinue');modal.hidden=false;btn.disabled=true;num.classList.add('rolling');$('diceResult').textContent='Difficulté 12 · Dextérité +1';const result=testD20(1,12);for(let i=0;i<13;i++){await delay(65);if(current!==generation)return;num.textContent=1+Math.floor(Math.random()*20);}num.textContent=result.roll;num.classList.remove('rolling');$('diceResult').textContent=`${result.roll} + 1 = ${result.total} · ${result.success?'✅ Fuite réussie':'❌ Fuite ratée'}`;btn.disabled=false;
- btn.onclick=async()=>{if(current!==generation)return;modal.hidden=true;playerAction(combat,{type:'flee',success:result.success});render();if(!combat.finished)await enemyTurn(current);if(current!==generation)return;busy=false;render();await finishIfNeeded(current);};}
+async function rollFlee(current){busy=true;const modal=$('diceModal'),num=$('diceNumber'),btn=$('diceContinue');modal.hidden=false;btn.disabled=true;num.classList.add('rolling');$('diceResult').textContent='Difficulté 12 · Dextérité +1';const result=testD20(1,12);for(let i=0;i<13;i++){await delay(65);if(current!==generation)return;num.textContent=1+Math.floor(Math.random()*20);}num.textContent=result.roll;num.classList.remove('rolling');$('diceResult').textContent=result.roll+' + 1 = '+result.total+' · '+(result.success?'✅ Fuite réussie':'❌ Fuite ratée');btn.disabled=false;btn.hidden=true;let closed=false;const close=async()=>{if(closed||current!==generation)return;closed=true;modal.hidden=true;modal.removeEventListener('click',onClick);playerAction(combat,{type:'flee',success:result.success});render();if(!combat.finished)await enemyTurn(current);if(current!==generation)return;busy=false;render();await finishIfNeeded(current);};const onClick=()=>{void close()};modal.addEventListener('click',onClick);btn.onclick=close;setTimeout(()=>{void close()},2000);}
 $('consumablesToggle').addEventListener('click',()=>{if(busy||combat.finished)return;consumablesOpen=!consumablesOpen;render()});$('consumablesBack').addEventListener('click',()=>{consumablesOpen=false;render()});
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>perform(b.dataset.action)));
-$('classSelect').addEventListener('change',newCombat);$('restart').addEventListener('click',newCombat);$('resultRestart').addEventListener('click',newCombat);newCombat();
+$('classSelect').addEventListener('change',()=>{if(!expeditionCombat)newCombat()});$('restart').addEventListener('click',()=>{if(window.restartExpedition){generation++;expeditionCombat=false;$('resultModal').hidden=true;window.restartExpedition();}else newCombat()});$('resultRestart').addEventListener('click',()=>{if(expeditionCombat){const outcome={winner:combat.winner,hero:{...combat.hero}};expeditionCombat=false;$('classSelect').disabled=false;$('resultModal').hidden=true;window.dispatchEvent(new CustomEvent('arena:expeditionFinished',{detail:outcome}));}else newCombat()});newCombat();
+
+window.startExpeditionCombat=function(hero,enemy){expeditionCombat=false;$('classSelect').disabled=false;$('classSelect').value=hero.name==='Mage'||hero.name==='Voleur'||hero.name==='Guerrier'?hero.name:(hero.className||hero.heroClass||window.expeditionHeroClass||'Guerrier');newCombat();expeditionCombat=true;$('classSelect').disabled=true;combat.hero={...combat.hero,...hero};$('heroName').textContent=(config().icon||'⚔️')+' '+(hero.nickname||hero.name);$('classSelect').disabled=true;combat.enemy={...combat.enemy,...enemy,maxHp:enemy.hp};combat.log=[`Un ${enemy.name} apparaît.`];finishedShown=false;render();};

@@ -16,7 +16,7 @@ export function playerAction(c,a){
 }
 export function enemyAction(c){
  if(c.finished||c.turn!=='enemy')return {ok:false,reason:'Ce n’est pas le tour ennemi.'};
- const h=c.hero,e=c.enemy;const base=Math.max(1,(e.attack||1)-(e.weaken?3:0)),dmg=h.defending?Math.ceil(base*.5):base;if(e.weaken)e.weaken--;
+ const h=c.hero,e=c.enemy;const base=Math.max(1,(e.attack||1)-(e.weaken?3:0)),guarded=h.defending?Math.ceil(base*.5):base,dmg=Math.max(1,guarded-(h.defense??0));if(e.weaken)e.weaken--;
  h.hp=Math.max(0,h.hp-dmg);h.defending=false;
  const message=`${e.name} inflige ${dmg} dégâts${dmg<base?' (défense)':''}.`;c.log.push(message);
  if(h.hp<=0){c.finished=true;c.winner='enemy';c.log.push('Défaite…');}else if(e.burn>0){e.burn--;const burn=Math.min(e.hp,5);e.hp-=burn;c.log.push(`🔥 Brûlure : ${burn} dégâts.`);if(e.hp<=0){c.finished=true;c.winner='hero';c.log.push('Victoire !');}else{c.turn='hero';c.round++;}}else{c.turn='hero';c.round++;}
