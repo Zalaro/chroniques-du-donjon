@@ -94,3 +94,47 @@ main{width:100%;max-width:none;padding:10px 16px}#expeditionView>.expeditionHead
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* Emplacements d'équipement */
+.equipSlot {
+    min-height: 85px;
+    padding: 8px 5px;
+    gap: 4px;
+}
+
+.equipName {
+    font-size: 11px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.equipStatus {
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+/* Objets dans le sac */
+.inventoryIcon {
+    min-height: 76px;
+    padding: 5px 3px !important;
+    overflow: hidden;
+}
+
+.itemIcon {
+    font-size: 20px;
+}
+
+.itemName {
+    font-size: 10px;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.itemStatus {
+    font-size: 9px;
+    white-space: nowrap;
+}

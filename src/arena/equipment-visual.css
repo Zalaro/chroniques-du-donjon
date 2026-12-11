@@ -1,0 +1,8 @@
+/* Affichage explicite sans modifier les trois panneaux */
+.equipSlot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;padding:6px;min-width:0;color:#f6e9d5}
+.equipSlot.occupied{background:#3c554b;border:2px solid #f2cb7e;box-shadow:inset 0 0 0 1px #f6dc9b}
+.equipSymbol{font-size:24px}.equipName{font-size:12px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.equipStatus{font-size:10px;color:#bacbd3}.equippedStatus{color:#b9f5bd;font-weight:700}
+.equipmentIconGrid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px;max-height:190px;overflow:auto}
+.inventoryIcon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:76px;padding:5px!important;border-radius:9px}
+.inventoryIcon.equipped{border:2px solid #f2cb7e;background:#3c554b;opacity:1!important}.itemIcon{font-size:22px}.itemName{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.itemStatus{font-size:10px;color:#b9f5bd}.inventoryIcon:disabled{cursor:default}
+@media(max-width:540px){.equipmentIconGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
