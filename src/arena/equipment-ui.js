@@ -14,7 +14,15 @@ export function renderEquipment(session){
  for(const item of session.inventory){
   const button=document.createElement('button');button.type='button';
   button.className='inventoryIcon'+(isEquipped(session,item)?' equipped':'');
-  button.textContent=item.icon||icons[item.slot]||'🎒';
+  const icon = document.createElement('span');
+  icon.className = 'itemIcon';
+  icon.textContent = item.icon || icons[item.slot] || '🎒';
+
+  const name = document.createElement('small');
+  name.className = 'itemName';
+  name.textContent = item.name;
+
+  button.append(icon, name);
   button.title=`${item.name} · +${item.bonus||0} · Durabilité ${item.durability??100}%`;
   button.setAttribute('aria-label',button.title);
   button.disabled=isEquipped(session,item);

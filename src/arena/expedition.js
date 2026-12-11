@@ -79,7 +79,7 @@ function drawInventory() {
     for (const item of session.inventory || []) {
         const worn = session.equipment?.[item.slot]?.instanceId === item.instanceId;
         root.append(card(item, () => {
-            if (equipItem(session, item.instanceId)) {
+            if (equip(session, item.instanceId)) {
                 message('Équipé : ' + item.name);
                 draw();
                 save();
@@ -218,6 +218,28 @@ function fresh() {
     message('Bienvenue ' + session.hero.nickname + ' ! Trouve le gardien.');
     showMap()
 }
+
+// Gestion centralisée des équipements
+window.addEventListener('cdd:equipment-action', ({detail}) => {
+    if (!session) return;
+
+    ensureEquipment(session);
+
+    let changed = false;
+
+    if (detail.type === 'equip') {
+        changed = equip(session, detail.id);
+    }
+
+    if (detail.type === 'unequip') {
+        changed = unequip(session, detail.slot);
+    }
+
+    if (changed) {
+        draw();
+        save();
+    }
+});
 
 window.addEventListener('arena:expeditionFinished', ev => {
     if (!session) return;

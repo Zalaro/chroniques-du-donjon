@@ -74,3 +74,23 @@ main{width:100%;max-width:none;padding:10px 16px}#expeditionView>.expeditionHead
 .resourceHeader[hidden]{display:none!important}.equipSlot{color:#f4e9d5;cursor:pointer;font:inherit}.equipSlot.inactive{opacity:.45;cursor:default}.equipSlot.occupied{box-shadow:inset 0 0 0 1px #f6ce83}.equipSlot:focus-visible{outline:3px solid #ffd98c}.expeditionLayout{min-height:calc(100dvh - 172px)}.expeditionLayout>.mapPanel,.expeditionLayout>.expeditionInfo,.expeditionLayout>#heroStatsPanel{height:calc(100dvh - 172px)}@media(max-width:1100px){.expeditionLayout>.mapPanel,.expeditionLayout>.expeditionInfo,.expeditionLayout>#heroStatsPanel{height:auto}}
 
 .equipmentIconGrid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px;max-height:155px;overflow:auto}.inventoryIcon{font-size:23px!important;aspect-ratio:1;padding:3px!important;min-width:0;border-radius:7px}.inventoryIcon.equipped{border:2px solid #ffd78b;background:#425b4b}.equipSlot{cursor:pointer}.equipSlot:focus-visible{outline:3px solid #ffd78b}
+.inventoryIcon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+.itemIcon {
+    font-size: 22px;
+}
+
+.itemName {
+    font-size: 10px;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
