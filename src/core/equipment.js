@@ -1,0 +1,6 @@
+export const SLOTS=['weapon','armor','helmet','boots','accessory'];
+export function ensureEquipment(state){state.inventory??=[];state.equipment??={};for(const slot of SLOTS)state.equipment[slot]??=null;return state;}
+export function equip(state,id){ensureEquipment(state);const item=state.inventory.find(x=>x.instanceId===id||x.id===id);if(!item||!SLOTS.includes(item.slot))return false;state.equipment[item.slot]=item;return true;}
+export function unequip(state,slot){ensureEquipment(state);if(!SLOTS.includes(slot)||!state.equipment[slot])return false;state.equipment[slot]=null;return true;}
+export function isEquipped(state,item){ensureEquipment(state);return state.equipment[item.slot]?.instanceId===item.instanceId&&item.instanceId!=null||state.equipment[item.slot]?.id===item.id&&item.id!=null;}
+export function equipmentBonuses(state){ensureEquipment(state);const result={attack:0,armor:0,crit:0,dodge:0,mana:0,force:0,dexterity:0,intelligence:0,constitution:0,charisma:0};for(const [slot,item] of Object.entries(state.equipment)){if(!item)continue;const value=Number(item.bonus)||0;if(slot==='weapon'||slot==='accessory')result.attack+=value;if(['armor','helmet','boots'].includes(slot))result.armor+=value;for(const key of Object.keys(result))if(key!=='attack'&&key!=='armor')result[key]+=Number(item[key])||0;}return result;}

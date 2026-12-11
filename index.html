@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Chroniques du Donjon V0.32</title>
+    <link rel="stylesheet" href="src/arena/arena.css">
+    <link rel="stylesheet" href="src/arena/level-ui.css">
+</head>
+<body>
+<main>
+    <section id="expeditionView" class="expeditionView" hidden>
+        <div class="expeditionHeader">
+            <div><p class="eyebrow">CHRONIQUES DU DONJON · PREMIERE EXPEDITION</p>
+                <h1>🗺️ Le donjon des épreuves</h1></div>
+            <div class="expeditionControls">
+                <div class="mapActions">
+                    <button id="restartFromMap" type="button">🎲 Nouvelle expédition</button>
+                    <span id="restartConfirm" hidden>Recommencer et effacer cette expédition ? <button id="restartYes"
+                                                                                                       type="button">Oui</button><button
+                            id="restartNo" type="button">Non</button></span></div>
+                <label hidden>Classe <select id="expeditionClass">
+                    <option>Guerrier</option>
+                    <option>Mage</option>
+                    <option>Voleur</option>
+                </select></label>
+                <button id="expeditionStart" type="button" hidden>🎲 Nouvelle expédition</button>
+            </div>
+        </div>
+        <div id="heroCreation" class="heroCreation" hidden><h2>🧙 Créer ton aventurier</h2><label>Nom <input
+                id="heroNickname" maxlength="24" placeholder="Nom de ton héros" autocomplete="off"></label><label>Classe
+            <select id="creationClass">
+                <option>Guerrier</option>
+                <option>Mage</option>
+                <option>Voleur</option>
+            </select></label>
+            <button id="confirmHero" type="button">⚔️ Commencer l’aventure</button>
+            <p id="creationError" role="status"></p></div>
+        <div id="resourceHeader" class="resourceHeader" hidden>
+            <div class="resourceSummary"><span id="hudFloor">🏰 Étage 1</span><span id="hudGold">🪙 0 or</span><span
+                    id="hudXp">⭐ 0 XP</span></div>
+            <div class="resourceMeter"><span id="hudHpText">❤️ Vie</span>
+                <div class="hudTrack"><span id="hudHpBar" class="hpBar"></span></div>
+            </div>
+            <div class="resourceMeter"><span id="hudManaText">🔷 Mana</span>
+                <div class="hudTrack"><span id="hudManaBar" class="manaBar"></span></div>
+            </div>
+            <div class="resourceSummary"><span id="hudPotions">🧪 2</span><span id="hudManaPotions">🔹 1</span></div>
+        </div>
+        <div id="expeditionLayout" class="expeditionLayout">
+            <div class="mapPanel"><h2>🗺️ Carte de l’étage</h2>
+                <p class="mapHint"><em>⚔️ Combat · 🎁 Trésor · 🔥 Repos · 🐉 Gardien<br>Les salles découvertes restent
+                    visibles.</em></p>
+                <div id="expeditionMap" class="expeditionMap"></div>
+                <p id="expeditionMessage" role="status"></p>
+                <button id="floorNext" type="button" hidden>🚪 Descendre à l’étage suivant</button>
+            </div>
+            <div class="expeditionInfo"><h2>📜 Ton aventure</h2>
+                <div class="mainQuest"><strong>🎯 Objectif principal</strong><span>Explorer l’étage et vaincre son gardien 🐉</span>
+                </div>
+                <p id="expeditionStats" class="srOnly"></p>
+                <section id="expeditionInventory"><h3>🎒 Équipement</h3>
+                    <div class="equipmentFrame">
+                        <div class="equipmentSlots">
+                            <button type="button" class="equipSlot" id="slotWeapon" title="Arme">⚔️<small>Arme</small>
+                            </button>
+                            <button type="button" class="equipSlot" id="slotArmor" title="Armure">
+                                🛡️<small>Armure</small></button>
+                            <button type="button" id="slotHelmet" class="equipSlot" title="Casque">
+                                🪖<small>Casque</small></button>
+                            <button type="button" id="slotBoots" class="equipSlot" title="Bottes">🥾<small>Bottes</small>
+                            </button>
+                            <button
+                                    type="button"
+                                    id="slotAccessory"
+                                    class="equipSlot"
+                                    title="Emplacement Bijou">
+                                💍
+                                <small>Bijou</small>
+                            </button>
+                        </div>
+                        <div id="equipmentList"></div>
+                    </div>
+                    <section id="merchantSection" hidden><h3>🏪 Marchand</h3>
+                        <div id="shopList"></div>
+                    </section>
+                    <div id="shopStaging" hidden></div>
+                </section>
+            </div>
+            <section id="heroStatsPanel"><h3>📊 Statistiques du héros</h3>
+                <div id="heroStatsGrid" class="heroStatsGrid"></div>
+            </section>
+        </div>
+    </section>
+    <div id="combatView">
+        <header>
+            <div><p class="eyebrow">CHRONIQUES DU DONJON · LABORATOIRE DE COMBAT</p>
+                <h1>⚔️ L'arène des épreuves</h1>
+                <p>Combat au tour par tour · Trois classes · Capacités signatures</p></div>
+            <div class="headerActions"><label for="classSelect" hidden>Héros</label><select id="classSelect" hidden>
+                <option value="Guerrier">🛡️ Guerrier</option>
+                <option value="Mage">🧙 Mage</option>
+                <option value="Voleur">🥷 Voleur</option>
+            </select>
+                <button id="restart" type="button">🎲 Nouvelle expédition</button>
+            </div>
+        </header>
+        <section class="arena" aria-label="Arène médiévale">
+            <div id="turnBanner" class="turnBanner player" role="status" aria-live="polite"><span
+                    id="turnIcon">⚔️</span> <span id="turnText">Tour du Guerrier</span></div>
+            <div class="fighter hero" id="hero">
+                <div class="spriteWrap"><img id="heroImage" src="public/assets/guerrier.png" alt="Guerrier en armure">
+                </div>
+                <div class="name" id="heroName">🛡️ Guerrier</div>
+                <div class="floatLayer" id="heroFloats" aria-hidden="true"></div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="fighter foe" id="foe">
+                <div class="spriteWrap"><img src="public/assets/gobelin.png" alt="Gobelin armé"></div>
+                <div class="name">👹 Gobelin</div>
+                <div id="skillFx" class="skillFx" aria-hidden="true"></div>
+                <div class="floatLayer" id="foeFloats" aria-hidden="true"></div>
+            </div>
+        </section>
+        <div class="columns">
+            <section class="panel"><h2>🛡️ Ton héros</h2><label id="heroHpText">❤️ Vie</label>
+                <div class="meter"><span id="heroHpBar"></span></div>
+                <label id="manaText">🔷 Mana</label>
+                <div class="meter mana"><span id="manaBar"></span></div>
+                <p id="potionText"></p>
+                <h2>👹 Adversaire</h2><label id="foeHpText">❤️ Vie</label>
+                <div class="meter"><span id="foeHpBar"></span></div>
+            </section>
+            <section class="panel actions"><h2 id="turnLabel">À toi de jouer</h2>
+                <div class="buttons">
+                    <button type="button" data-action="attack">⚔️ Attaque normale <small id="attackDesc">12 dégâts ·
+                        gratuit</small></button>
+                    <button type="button" data-action="skill"><span id="skillTitle">💥 Frappe d’Atlas</span><small
+                            id="skillDesc">26 dégâts · 2 mana</small></button>
+                    <button type="button" data-action="defend">🛡️ Défendre <small>Réduit le prochain coup</small>
+                    </button>
+                    <button type="button" id="consumablesToggle">🎒 Consommables <small>Potions de vie et de mana</small>
+                    </button>
+                    <button type="button" data-action="flee">🏃 Fuir <small>Jet de D20, difficulté 12</small></button>
+                </div>
+                <div id="consumablesMenu" class="consumablesMenu" hidden>
+                    <button type="button" data-action="potion">❤️ Potion de santé <small>+30 PV</small></button>
+                    <button type="button" data-action="manaPotion">🔷 Potion de mana <small>+3 mana</small></button>
+                    <button type="button" id="consumablesBack">↩ Retour</button>
+                </div>
+                <p id="status" role="status" aria-live="polite"></p></section>
+            <section class="panel journal"><h2>📜 Journal de combat</h2>
+                <ol id="log" aria-live="polite"></ol>
+            </section>
+        </div>
+        <footer>Laboratoire indépendant · Le donjon stable V0.29 reste intact.</footer>
+    </div>
+</main>
+<div id="resultModal" class="modal" hidden>
+    <div class="resultCard">
+        <div id="resultIcon" class="resultIcon">🏆</div>
+        <h2 id="resultTitle">Victoire !</h2>
+        <p id="resultDetail"></p>
+        <button id="resultRestart" type="button">⚔️ Rejouer</button>
+    </div>
+</div>
+<div id="diceModal" class="modal" hidden>
+    <div class="diceCard"><h2>🎲 Tentative de fuite</h2>
+        <div id="diceNumber">20</div>
+        <p id="diceResult">Le dé tourne…</p>
+        <button id="diceContinue" type="button" hidden disabled>Continuer</button>
+    </div>
+</div>
+<script type="module" src="src/arena/arena.js"></script>
+<script type="module" src="src/arena/expedition.js"></script>
+<script type="module" src="src/arena/hud.js"></script>
+<script type="module" src="src/arena/equipment-ui.js"></script>
+</body>
+</html>
