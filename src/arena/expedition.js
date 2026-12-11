@@ -14,8 +14,15 @@ import {
 import {canMove} from '../core/exploration.js';
 import {ensureEquipment, equip, unequip} from '../core/equipment.js';
 import {renderEquipment} from './equipment-ui.js';
+import {connectProgression} from './progression-bridge.js';
+
 const el = id => document.getElementById(id);
 let session = null;
+const progression = connectProgression({
+    getSession: () => session,
+    save: () => save(),
+    refresh: () => draw()
+});
 // V0334_RESTART : confirmation de nouvelle expédition depuis la carte.
 // V0333_RESTART : nouvelle expédition depuis la carte ou l'arène.
 // V0332_HERO_LOCK : classe et nom choisis une fois par expédition.
