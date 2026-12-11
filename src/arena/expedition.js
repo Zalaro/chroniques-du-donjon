@@ -12,7 +12,8 @@ import {
     expeditionStats
 } from '../core/expedition.js';
 import {canMove} from '../core/exploration.js';
-
+import {ensureEquipment, equip, unequip} from '../core/equipment.js';
+import {renderEquipment} from './equipment-ui.js';
 const el = id => document.getElementById(id);
 let session = null;
 // V0334_RESTART : confirmation de nouvelle expédition depuis la carte.
@@ -163,6 +164,7 @@ function drawStats() {
 
 function draw() {
     drawInventory();
+    renderEquipment(session);
     drawStats();
     const board = el('expeditionMap');
     board.replaceChildren();
